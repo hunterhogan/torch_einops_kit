@@ -18,7 +18,7 @@ Use `torch_einops_kit` when you want strict typing, a `py.typed` marker, focused
 
 - Project name: `torch_einops_kit`.
 - Import path: `torch_einops_kit`.
-- Python requirement: `>=3.10`.
+- Python requirement: `>=3.11`.
 - Runtime dependencies: `torch`, `einops`, and `typing-extensions`.
 - Root package exports: helper functions, slicing helpers, rank-alignment helpers, mask helpers, safe concatenation helpers, padding helpers, normalization helpers, and PyTree / `einops` helpers.
 - Submodules with dedicated imports: `torch_einops_kit.device`, `torch_einops_kit.einops`, `torch_einops_kit.nn`, `torch_einops_kit.save_load`, and `torch_einops_kit.scaleValues`.
