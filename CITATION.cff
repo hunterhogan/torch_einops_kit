@@ -12,11 +12,11 @@ contact:
 - given-names: Hunter
   family-names: Hogan
   email: HunterHogan@pm.me
-date-released: '2026-06-27'
+date-released: '2026-12-05'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.9
-  description: The URL for torch-einops-kit 0.1.9.
+  value: https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.10
+  description: The URL for torch-einops-kit 0.1.10.
 keywords:
 - artificial intelligence
 - einops
@@ -26,9 +26,9 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/torch_einops_kit.git
-repository-artifact: https://pypi.org/project/torch-einops-kit/0.1.9/
+repository-artifact: https://pypi.org/project/torch-einops-kit/0.1.10/
 repository-code: 
-  https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.9
+  https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.10
 title: torch-einops-kit
 url: https://github.com/hunterhogan/torch_einops_kit
-version: 0.1.9
+version: 0.1.10
