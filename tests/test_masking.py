@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from torch import Tensor
 from torch_einops_kit import and_masks, lens_to_mask, mask_after, mask_before, or_masks, reduce_masks
+from typing import TYPE_CHECKING
 import pytest
 import torch
+
+if TYPE_CHECKING:
+	from collections.abc import Sequence
 
 def test_lens_to_mask(t: Tensor) -> None:
 	base_length = int(t.shape[-1])
@@ -119,7 +123,9 @@ def test_mask_before_dim_zero(mask_before_case: tuple[Tensor, int, Tensor, Tenso
 		f'mask_before returned {actual_mask}, expected {expected_mask.T} for transposed input, {delimiter_value=}, and {inclusive=}.'
 	)
 
-def test_reduce_masks(sequence_tensors: list[Tensor], empty_optional_tensor_sequence: list[Tensor | None]) -> None:  # noqa: PLR0914
+def test_reduce_masks(  # noqa: PLR0914
+	sequence_collection: list[Sequence[Tensor]], sequence_tensors: list[Tensor], empty_optional_tensor_sequence: list[Tensor | None]
+) -> None:
 	list_tensors = sequence_tensors
 
 	lengths_vector = torch.tensor([tensor_value.shape[-1] for tensor_value in list_tensors], dtype=torch.long)
@@ -168,6 +174,23 @@ def test_reduce_masks(sequence_tensors: list[Tensor], empty_optional_tensor_sequ
 	assert torch.equal(and_result, expected_and_mask), 'reduce_masks logical_and result differs from manual reduction expectation.'
 	assert torch.equal(or_result, expected_or_mask), 'reduce_masks logical_or result differs from manual reduction expectation.'
 	assert torch.equal(ordered_result, expected_ordered_mask), 'reduce_masks le result differs from manual left-to-right reduction.'
+
+	# In the joined list, later masks hide the order of the first masks, so also reduce the masks of each sequence separately.
+	for sequence_index, tensor_sequence in enumerate(sequence_collection):
+		sequence_masks: list[Tensor] = [
+			lens_to_mask(torch.tensor([tensor_value.shape[-1]]), max_len=max_mask_length).squeeze(0) for tensor_value in tensor_sequence
+		]
+
+		expected_sequence_mask = sequence_masks[0].clone()
+		for mask_value in sequence_masks[1:]:
+			expected_sequence_mask = torch.le(expected_sequence_mask, mask_value)
+
+		sequence_result = reduce_masks(sequence_masks, torch.le)
+
+		assert sequence_result is not None, f'reduce_masks returned None for le with active masks present at {sequence_index=}.'
+		assert torch.equal(sequence_result, expected_sequence_mask), (
+			f'reduce_masks le returned {sequence_result}, expected left-to-right reduction {expected_sequence_mask} at {sequence_index=}.'
+		)
 
 	for mask_index, mask_value in enumerate(mask_collection):
 		single_and_result = reduce_masks([None, mask_value, None], torch.logical_and)
