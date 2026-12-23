@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from more_itertools import extract
+from itertools import chain, islice
+from more_itertools import circular_shifts
+from operator import itemgetter
 from torch import Tensor
 from typing import TYPE_CHECKING
-import datetime
-import itertools
 import pytest
-import random
 import torch
 
 if TYPE_CHECKING:
@@ -36,62 +35,67 @@ LIST_T: list[Tensor] = [tensor_value for _tensor_id, tensor_value in TENSOR_SPEC
 
 T_PARAMS: list[object] = [pytest.param(tensor_value, id=tensor_id) for tensor_id, tensor_value in TENSOR_SPECS]
 
-def _day_of_year() -> int:
-	return int(datetime.datetime.now(tz=datetime.timezone.utc).timetuple().tm_yday)
+tensorsRank1: tuple[Tensor, ...] = itemgetter('rank-1-len-3-a', 'rank-1-len-2-a', 'rank-1-len-3-b', 'rank-1-len-2-b', 'rank-1-len-2-c')(
+	dict(TENSOR_SPECS)
+)
+tensorsShape2x5: tuple[Tensor, ...] = itemgetter(
+	'rank-2-2x5-a', 'rank-2-2x5-b', 'rank-2-2x5-c', 'rank-2-2x5-d', 'rank-2-2x5-e', 'rank-2-2x5-f', 'rank-2-2x5-g'
+)(dict(TENSOR_SPECS))
 
-def _daily_shuffled_tensors(parameter_index: int) -> list[Tensor]:
-	random_seed = _day_of_year() * parameter_index
-	random_generator = random.Random(random_seed)  # noqa: S311
-	list_shuffled_tensors = list(LIST_T)
-	random_generator.shuffle(list_shuffled_tensors)
-	return list_shuffled_tensors
+def _makeSequences(sequence_length: int) -> Iterator[tuple[Tensor, ...]]:
+	"""Pair the first `sequence_length` rotations of each inventory, so that each position holds every member once per inventory.
 
-def _product_sequences_of_length(sequence_length: int) -> Iterator[tuple[Tensor, ...]]:
-	cartesian_product: Iterator[tuple[Tensor, ...]] = itertools.product(LIST_T, *map(_daily_shuffled_tensors, range(1, sequence_length)))
-	indices: list[int] = torch.arange(len(LIST_T)).tolist()  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
-	list_sequences: Iterator[tuple[Tensor, ...]] = extract(cartesian_product, indices)
+	`safe_cat` accepts every sequence from `tensorsRank1`, which mixes lengths and dtypes, and `safe_stack` accepts every
+	sequence from `tensorsShape2x5`. The sequences from `LIST_T` mix ranks. `sequence_length` is at most 5, the number of
+	members in `tensorsRank1`.
 
-	return list_sequences
+	(AI generated docstring)
+	"""
+	return chain(
+		zip(*islice(circular_shifts(tensorsRank1), sequence_length), strict=True),
+		zip(*islice(circular_shifts(tensorsShape2x5), sequence_length), strict=True),
+		zip(*islice(circular_shifts(LIST_T), sequence_length), strict=True),
+	)
 
 @pytest.fixture
 def list_t_len_1() -> list[list[Tensor]]:
-	return [*map(list, _product_sequences_of_length(1))]
+	return [*map(list, _makeSequences(1))]
 
 @pytest.fixture
 def list_t_len_2() -> list[list[Tensor]]:
-	return [*map(list, _product_sequences_of_length(2))]
+	return [*map(list, _makeSequences(2))]
 
 @pytest.fixture
 def list_t_len_3() -> list[list[Tensor]]:
-	return [*map(list, _product_sequences_of_length(3))]
+	return [*map(list, _makeSequences(3))]
 
 @pytest.fixture
 def list_t_len_4() -> list[list[Tensor]]:
-	return [*map(list, _product_sequences_of_length(4))]
+	return [*map(list, _makeSequences(4))]
 
 @pytest.fixture
 def list_t_len_5() -> list[list[Tensor]]:
-	return [*map(list, _product_sequences_of_length(5))]
+	return [*map(list, _makeSequences(5))]
 
 @pytest.fixture
 def tuple_t_len_1() -> list[tuple[Tensor, ...]]:
-	return list(_product_sequences_of_length(1))
+	return list(_makeSequences(1))
 
 @pytest.fixture
 def tuple_t_len_2() -> list[tuple[Tensor, ...]]:
-	return list(_product_sequences_of_length(2))
+	return list(_makeSequences(2))
 
 @pytest.fixture
 def tuple_t_len_3() -> list[tuple[Tensor, ...]]:
-	return list(_product_sequences_of_length(3))
+	return list(_makeSequences(3))
 
 @pytest.fixture
 def tuple_t_len_4() -> list[tuple[Tensor, ...]]:
-	return list(_product_sequences_of_length(4))
+	return list(_makeSequences(4))
 
 @pytest.fixture
 def tuple_t_len_5() -> list[tuple[Tensor, ...]]:
-	return list(_product_sequences_of_length(5))
+	return list(_makeSequences(5))
 
 SEQUENCE_FIXTURE_NAMES: tuple[str, ...] = (
 	'list_t_len_1',
