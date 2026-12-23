@@ -152,17 +152,22 @@ def test_reduce_masks(sequence_tensors: list[Tensor], empty_optional_tensor_sequ
 
 	expected_and_mask = active_masks[0].clone()
 	expected_or_mask = active_masks[0].clone()
+	expected_ordered_mask = active_masks[0].clone()
 	for mask_value in active_masks[1:]:
 		expected_and_mask = torch.logical_and(expected_and_mask, mask_value)
 		expected_or_mask = torch.logical_or(expected_or_mask, mask_value)
+		expected_ordered_mask = torch.le(expected_ordered_mask, mask_value)
 
 	and_result = reduce_masks(interspersed_sequence, torch.logical_and)
 	or_result = reduce_masks(interspersed_sequence, torch.logical_or)
+	ordered_result = reduce_masks(interspersed_sequence, torch.le)
 
 	assert and_result is not None, 'reduce_masks returned None for logical_and with active masks present.'
 	assert or_result is not None, 'reduce_masks returned None for logical_or with active masks present.'
+	assert ordered_result is not None, 'reduce_masks returned None for le with active masks present.'
 	assert torch.equal(and_result, expected_and_mask), 'reduce_masks logical_and result differs from manual reduction expectation.'
 	assert torch.equal(or_result, expected_or_mask), 'reduce_masks logical_or result differs from manual reduction expectation.'
+	assert torch.equal(ordered_result, expected_ordered_mask), 'reduce_masks le result differs from manual left-to-right reduction.'
 
 	for mask_index, mask_value in enumerate(mask_collection):
 		single_and_result = reduce_masks([None, mask_value, None], torch.logical_and)

@@ -168,12 +168,13 @@ def test_once(callableInput: int, expectedFirstResult: int) -> None:
 )
 def test_safe(
 	tuple_t_len_3: list[tuple[Tensor, ...]],
+	sequence_index: int,
 	empty_optional_tensor_sequence: list[Tensor | None],
 	tensor_indexes: tuple[int, ...],
 	leading_none_count: int,
 	trailing_none_count: int,
 ) -> None:
-	active_tensors: tuple[Tensor, ...] = tuple(tuple_t_len_3[0][tensor_index] for tensor_index in tensor_indexes)
+	active_tensors: tuple[Tensor, ...] = tuple(tuple_t_len_3[sequence_index][tensor_index] for tensor_index in tensor_indexes)
 	tensors_list: list[Tensor | None] = [*empty_optional_tensor_sequence, *([None] * leading_none_count)]
 
 	for tensor_index, tensor_value in enumerate(active_tensors):

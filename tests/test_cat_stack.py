@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from functools import reduce
+from operator import attrgetter, methodcaller
 from torch import Tensor
 from torch_einops_kit import broadcast_cat, safe_cat, safe_stack
 from typing import TYPE_CHECKING
@@ -27,6 +29,9 @@ def test_safe_stack(sequence_collection: list[Sequence[Tensor]]) -> None:
 			f'safe_stack returned shape {result.shape}, expected trailing shape {sequence[0].shape} '
 			f'matching input tensor shape for sequence of length {len(sequence)}.'
 		)
+		assert all(map(torch.equal, result, sequence)), (
+			f'safe_stack returned {result}, expected the input tensors along dim 0 in the order of {sequence}.'
+		)
 
 def test_safe_cat(sequence_collection: list[Sequence[Tensor]]) -> None:
 	for sequence in sequence_collection:
@@ -46,6 +51,11 @@ def test_safe_cat(sequence_collection: list[Sequence[Tensor]]) -> None:
 		assert result.shape[1:] == sequence[0].shape[1:], (
 			f'safe_cat returned shape {result.shape}, expected trailing shape {sequence[0].shape[1:]} '
 			f'matching input tensor trailing shape for sequence of length {len(sequence)}.'
+		)
+		expected_dtype = reduce(torch.promote_types, map(attrgetter('dtype'), sequence))
+		assert result.dtype == expected_dtype, f'safe_cat returned dtype {result.dtype}, expected {expected_dtype} for {sequence}.'
+		assert all(map(torch.equal, result.split([*map(len, sequence)]), map(methodcaller('to', expected_dtype), sequence))), (
+			f'safe_cat returned {result}, expected the input tensors along dim 0 in the order of {sequence}.'
 		)
 
 @pytest.mark.parametrize(
