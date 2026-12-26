@@ -3,6 +3,13 @@
 
 Typed tensor-shaping, masking, padding, device-routing, lightweight `nn.Module` adapters, and checkpoint utilities for PyTorch and `einops`.
 
+<!-- === DO_NOT_EDIT: path-sync badges === -->
+[![PyPI version](https://img.shields.io/pypi/v/torch-einops-kit)](https://pypi.org/project/torch-einops-kit/)
+[![Python requirement](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterhogan%2Ftorch_einops_kit%2Fmain%2Fpyproject.toml&logo=python)](https://github.com/hunterhogan/torch_einops_kit/blob/main/pyproject.toml)
+[![PyPI development status](https://img.shields.io/pypi/status/torch-einops-kit)](https://pypi.org/project/torch-einops-kit/)
+[![PyPI typing classification](https://img.shields.io/pypi/types/torch-einops-kit)](https://pypi.org/project/torch-einops-kit/)
+<!-- === OK_EDIT: path-sync badges === -->
+
 [![pip install torch-einops-kit](https://img.shields.io/badge/pip_install-torch--einops--kit-gray.svg?labelColor=blue)](https://pypi.org/project/torch-einops-kit/)
 [![uv add torch-einops-kit](https://img.shields.io/badge/uv_add-torch--einops--kit-gray.svg?labelColor=blue)](https://pypi.org/project/torch-einops-kit/)
 
