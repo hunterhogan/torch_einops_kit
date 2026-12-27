@@ -3,26 +3,26 @@ abstract: "torch_einops_kit has typed tensor-shaping, masking, padding, device-r
   with similar utilities from other lucidrains packages. Adds strict typing, extensive
   tests, and comprehensive docstrings.\n"
 authors:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: 375ac0371ed1224f07730319df926fc056b55da3
 contact:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 date-released: '2026-12-13'
 identifiers:
-- type: url
-  value: https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.11
-  description: The URL for torch-einops-kit 0.1.11.
+  - type: url
+    value: https://github.com/hunterhogan/torch_einops_kit/releases/tag/0.1.11
+    description: The URL for torch-einops-kit 0.1.11.
 keywords:
-- artificial intelligence
-- einops
-- machine learning
-- pytorch
-- torch
+  - artificial intelligence
+  - einops
+  - machine learning
+  - pytorch
+  - torch
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/torch_einops_kit.git

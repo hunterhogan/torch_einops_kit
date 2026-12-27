@@ -26,7 +26,7 @@ Use `torch_einops_kit` when you want strict typing, a `py.typed` marker, focused
 - Project name: `torch_einops_kit`.
 - Import path: `torch_einops_kit`.
 - Python requirement: `>=3.11`.
-- Runtime dependencies: `torch`, `einops`, and `typing-extensions`.
+- Runtime dependencies: `torch`, `einops`, `hunterMakesPy`, and `typing-extensions`.
 - Root package exports: helper functions, slicing helpers, rank-alignment helpers, mask helpers, safe concatenation helpers, padding helpers, normalization helpers, and PyTree / `einops` helpers.
 - Submodules with dedicated imports: `torch_einops_kit.device`, `torch_einops_kit.einops`, `torch_einops_kit.nn`, `torch_einops_kit.save_load`, and `torch_einops_kit.scaleValues`.
 - Typing status: the package ships a `py.typed` marker and the repository uses strict type checking.
@@ -213,10 +213,10 @@ assert restored.hidden_dim == 20
 | `divisible_by(num, den)`       | Returns `False` when `den == 0`. Otherwise returns whether `num % den == 0`.                                                                                                                                                  |
 | `identity(t, *args, **kwargs)` | Returns `t` unchanged and ignores every extra argument. Useful as a no-op callable.                                                                                                                                           |
 | `first(arr)`                   | Returns `arr[0]`. Use `first` when the sequence supports integer indexing and index `0` is valid.                                                                                                                             |
-| `map_values(fn, v)`            | Recursively applies `fn` to every leaf value inside nested `list`, `tuple`, and `dict` structures. Container shape is preserved.                                                                                              |
+| `map_values(fn, v)`            | Recursively applies `fn` to every leaf value inside nested `list`, `tuple`, and `dict` structures, and to each rebuilt `dict`. Container shape is preserved.                                                                  |
 | `maybe(fn)`                    | Wraps `fn` so the wrapped callable returns `None` when the first argument is `None`. When `fn` itself is `None`, `maybe(None)` returns `identity`.                                                                            |
 | `once(fn)`                     | Wraps `fn` so the wrapped callable executes at most once. On the first call the function runs and returns its result. On every subsequent call the wrapper returns `None` without calling `fn`.                               |
-| `safe(fn)`                     | Decorator for callables whose first argument is `Sequence[Tensor]`. The decorator removes `None` values from that first argument before the call. If no tensors remain, the decorator returns `None` instead of calling `fn`. |
+| `safe(fn)`                     | Decorator for callables whose first argument is `Sequence[Tensor]`. The decorator removes `None` values from that first argument before the call. `fn` is always called, so it must handle an empty list.                     |
 
 ### Shape and slicing helpers
 
@@ -255,7 +255,7 @@ These functions change shape by inserting singleton dimensions. These functions 
 
 | Name                            | Contract                                                                                                                                                                                        |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `broadcast_cat(tensors, dim=0)` | Broadcasts tensor groups before concatenation.                                                                                                                                                  |
+| `broadcast_cat(tensors, dim=-1)`| Broadcasts tensor groups before concatenation.                                                                                                                                                  |
 | `safe_stack(tensors, dim=0)`    | Removes `None` values, then applies `torch.stack`. Returns `None` when no active tensor remains. Even a single tensor is stacked, so the result gains a new dimension.                          |
 | `safe_cat(tensors, dim=0)`      | Removes `None` values, then applies `torch.cat`. Returns `None` when no active tensor remains. A single surviving tensor is returned unchanged because `torch.cat` over one tensor is identity. |
 
@@ -394,7 +394,7 @@ These conventions matter for both humans and AI assistants.
 This repository is written to be readable by humans, machine translation systems, search tools, and AI assistants.
 
 - The package ships a `py.typed` marker.
-- The repository uses strict type checking in `pyrightconfig.json`.
+- The repository configures strict type checking in `pyproject.toml`.
 - `exists` uses `TypeGuard`, so a type checker can narrow `T | None` to `T` after an `exists(...)` check.
 - `pad_sequence`, `pack_with_inverse`, and `maybe` use overloads so type checkers can preserve useful return information.
 - The documentation keeps identifier names stable. `pad_sequence` always means `pad_sequence`. `safe_cat` always means `safe_cat`. This consistency helps retrieval and generated code.
